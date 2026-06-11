@@ -36,16 +36,29 @@ jobs:
 
       - name: Update Helm Tag
         run: |
+          echo "===== BEFORE ====="
+          cat infra/shopping-list/values.yaml
+
           sed -i "s/^  tag:.*/  tag: ${{ github.sha }}/" infra/shopping-list/values.yaml
+
+          echo "===== AFTER ====="
+          cat infra/shopping-list/values.yaml
 
       - name: Commit Changes
         run: |
           cd infra
+
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
 
+          echo "===== GIT STATUS BEFORE ADD ====="
+          git status
+
           git add shopping-list/values.yaml
 
-          git commit -m "Update image tag to ${{ github.sha }}" || exit 0
+          echo "===== GIT STATUS AFTER ADD ====="
+          git status
+
+          git commit -m "Update image tag to ${{ github.sha }}"
 
           git push
